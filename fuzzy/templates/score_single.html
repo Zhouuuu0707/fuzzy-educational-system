@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>单题评分</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='score.css') }}">
+</head>
+<div class="progress-box">
+    <div class="progress-text">
+        评分进度：{{ current_step }} / {{ total_steps }}
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill"
+             style="width: {{progress_percent }} %;">
+        </div>
+    </div>
+</div>
+
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <h2 class="title">📊 单题评分</h2>
+        <p class="subtitle">
+            学生 {{ student_id }} / {{ total_students }}
+        </p>
+        <p class="subtitle"> 
+             第 {{ question_id }} 题 / {{ total_questions }}
+        </p>
+
+        <form method="POST" action="{{ url_for('score_single') }}">
+
+            <!-- 数值评分 -->
+            <div class="form-group">
+                <label>该题数值评分 d</label>
+                <input type="number" name="score_d" min="0" step="0.1" required placeholder="请输入该题得分">
+            </div>
+
+            <!-- 9 个评分意愿区间 -->
+            <div class="intent-group">
+                <h3>评分意愿区间（0 ~ 1）</h3>
+
+                {% for i in range(1, 10) %}
+                <div class="slider-row">
+                    <span>意愿 {{ i }}</span>
+                    <input type="range" name="w{{ i }}" min="0" max="1" step="0.01"
+                           value="0.5"
+                           oninput="this.nextElementSibling.innerText=this.value">
+                    <span class="value">0.50</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-next">
+                保存并进入下一题 →
+            </button>
+
+        </form>
+    </div>
+</div>
+</body>
+</html>

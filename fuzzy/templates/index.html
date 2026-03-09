@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育评分系统 - 基本信息</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 教育评分系统</h1>
+            <p>请输入基本信息开始评分设置</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+
+        <form method="POST" id="gradingForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group input-icon students-icon">
+                {{ form.stu_num.label(class="form-label") }}
+                <!-- 使用text类型而不是number，避免增减按钮 -->
+                <input type="text" 
+                       name="{{ form.stu_num.name }}" 
+                       id="{{ form.stu_num.id }}"
+                       class="form-control input-with-icon" 
+                       placeholder="输入学生总数 (1-100)"
+                       value="{{ form.stu_num.data if form.stu_num.data else '' }}"
+                       inputmode="numeric"
+                       pattern="[0-9]*">
+                {% for error in form.stu_num.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group input-icon teachers-icon">
+                {{ form.te_num.label(class="form-label") }}
+                <input type="text" 
+                       name="{{ form.te_num.name }}" 
+                       id="{{ form.te_num.id }}"
+                       class="form-control input-with-icon" 
+                       placeholder="输入教师总数 (1-100)"
+                       value="{{ form.te_num.data if form.te_num.data else '' }}"
+                       inputmode="numeric"
+                       pattern="[0-9]*">
+                {% for error in form.te_num.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group input-icon questions-icon">
+                {{ form.q_num.label(class="form-label") }}
+                <input type="text" 
+                       name="{{ form.q_num.name }}" 
+                       id="{{ form.q_num.id }}"
+                       class="form-control input-with-icon" 
+                       placeholder="输入题目总数 (1-50)"
+                       value="{{ form.q_num.data if form.q_num.data else '' }}"
+                       inputmode="numeric"
+                       pattern="[0-9]*">
+                {% for error in form.q_num.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group input-icon questions_tol-icon">
+                {{ form.q_tol.label(class="form-label") }}
+                <input type="text" 
+                       name="{{ form.q_tol.name }}" 
+                       id="{{ form.q_tol.id }}"
+                       class="form-control input-with-icon" 
+                       placeholder="输入题目的总分值"
+                       value="{{ form.q_tol.data if form.q_tol.data else '' }}"
+                       inputmode="numeric"
+                       pattern="[0-9]*">
+                {% for error in form.q_tol.errors %}
+                    <div class="error-message">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+
+    <script>
+        // 增强的表单验证和跳转处理
+        document.getElementById('gradingForm').addEventListener('submit', function(e) {
+            const submitBtn = document.querySelector('.btn-primary');
+            
+            // 验证数字输入
+            const stuNum = document.getElementById('stu_num');
+            const teNum = document.getElementById('te_num');
+            const qNum = document.getElementById('q_num');
+            const qTol = document.getElementById('q_tol');
+            
+            // 检查是否为有效数字
+            if (!isValidNumber(stuNum.value, 1, 100) || 
+                !isValidNumber(teNum.value, 1, 100) || 
+                !isValidNumber(qNum.value, 1, 50)) {
+                e.preventDefault();
+                alert('请输入有效的数字！\n学生人数: 1-100\n教师人数: 1-100\n题目数量: 1-50');
+                return;
+            }
+            
+            // 提交状态显示
+            submitBtn.innerHTML = '正在跳转... ⏳';
+            submitBtn.disabled = true;
+            
+            // 添加加载动画
+            document.querySelector('.container').style.opacity = '0.7';
+        });
+
+        // 数字验证函数
+        function isValidNumber(value, min, max) {
+            const num = parseInt(value);
+            return !isNaN(num) && num >= min && num <= max;
+        }
+
+        // 只允许输入数字
+        document.querySelectorAll('input[inputmode="numeric"]').forEach(input => {
+            input.addEventListener('input', function(e) {
+                // 只允许数字
+                this.value = this.value.replace(/[^0-9]/g, '');
+                
+                // 实时验证
+                const name = this.name;
+                let min, max;
+                if (name.includes('stu_num') || name.includes('te_num')) {
+                    min = 1; max = 100;
+                } else if (name.includes('q_num')) {
+                    min = 1; max = 50;
+                }
+                
+                const num = parseInt(this.value);
+                if (this.value && (isNaN(num) || num < min || num > max)) {
+                    this.style.borderColor = '#e74c3c';
+                    this.style.backgroundColor = '#fff5f5';
+                } else if (this.value) {
+                    this.style.borderColor = '#28a745';
+                    this.style.backgroundColor = '#f8fff8';
+                } else {
+                    this.style.borderColor = '#e1e8ed';
+                    this.style.backgroundColor = '#f8f9fa';
+                }
+            });
+            
+            // 焦点效果
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+
+        // 键盘快捷键 - Enter提交
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('gradingForm').submit();
+            }
+        });
+    </script>
+</body>
+</html>

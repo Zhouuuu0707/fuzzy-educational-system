@@ -144,3 +144,4 @@ def adjust_scores(P_k, qi):
     return P_adj, S_A
 
 
+

@@ -1,24 +1,34 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh">
 <head>
-    <meta charset="utf-8">
-    <title>评分完成</title>
+<meta charset="UTF-8">
+<title>最终评分结果</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
 </head>
+
 <body>
+
+<div class="result-card">
+
 <h2>最终评分结果</h2>
 
-<table border="1">
-    <tr>
-        <th>学生编号</th>
-        <th>最终得分</th>
-    </tr>
-    {% for s in students %}
-    <tr>
-        <td>{{ s.student_id }}</td>
-        <td>{{ s.final_score }}</td>
-    </tr>
-    {% endfor %}
+<table>
+
+<tr>
+<th>学生ID</th>
+<th>最终成绩</th>
+</tr>
+
+{% for i in range(s_num) %}
+<tr>
+<td>学生 {{ i+1 }}</td>
+<td>{{ "%.2f"|format(final_scores[i]) }}</td>
+</tr>
+{% endfor %}
+
 </table>
+
+</div>
 
 </body>
 </html>

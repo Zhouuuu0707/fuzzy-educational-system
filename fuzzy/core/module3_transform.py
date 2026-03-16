@@ -1,4 +1,4 @@
-from module_verify import *
+from .module_verify import *
 
 import numpy as np
 
@@ -15,28 +15,18 @@ def icc_2_1(X):
     X = np.asarray(X, dtype=np.float64)
     S, T = X.shape
 
-    # 均值
     mean_total = np.mean(X)
     mean_row = np.mean(X, axis=1, keepdims=True)
     mean_col = np.mean(X, axis=0, keepdims=True)
 
-    # 总平方和
+
     SST = np.sum((X - mean_total) ** 2)
-
-    # 行平方和（学生）
     SSR = T * np.sum((mean_row - mean_total) ** 2)
-
-    # 列平方和（教师）
     SSC = S * np.sum((mean_col - mean_total) ** 2)
-
-    # 误差平方和
     SSE = SST - SSR - SSC
-
     MSR = SSR / (S - 1)
     MSC = SSC / (T - 1)
     MSE = SSE / ((S - 1) * (T - 1))
-
-    # ICC(2,1)
     icc = (MSR - MSE) / (MSR + (T - 1) * MSE + T * (MSC - MSE) / S)
 
     return icc
@@ -73,35 +63,6 @@ def compute_teacher_ks_2(G):
     
     return ks_matrix, p_matrix
 
-import numpy as np
-# import matplotlib.pyplot as plt
-
-# def visualize_lagrange_mapping(p_raw, coef, title="Lagrange Mapping"):
-#     """
-#     p_raw: 原始评分（如 pS 或 pL）
-#     coef: [a, b, c] 插值系数
-#     """
-
-#     a, b, c = coef
-
-#     # 连续区间
-#     x = np.linspace(min(p_raw) - 1, max(p_raw) + 1, 200)
-#     y = a * x**2 + b * x + c
-
-#     # 映射点
-#     y_map = a * p_raw**2 + b * p_raw + c
-
-#     plt.figure(figsize=(6, 4))
-#     plt.plot(x, y, label="拉格朗日插值曲线")
-#     plt.scatter(p_raw, y_map, color='red', zorder=3, label="Mapped Scores")
-#     plt.scatter(p_raw, p_raw, color='gray', alpha=0.4, label="Original Scores")
-
-#     plt.xlabel("原始数据")
-#     plt.ylabel("一般化数据")
-#     plt.title(title)
-#     plt.legend()
-#     plt.grid(True)
-#     plt.show()
 
 def lagrange_3_point(Δ: float):
     x = np.array([0, 100, 50+Δ])
@@ -110,12 +71,6 @@ def lagrange_3_point(Δ: float):
     coef = np.polyfit(x, y, 2)
     return coef
 
-
-#模块一：计算教师对每道题的“乐观指数”，用传统的方法来计算
-#输入的是一个三维列表，代表传统教师的评分[SxQxT]，其中S代表学生人数，Q代表题目数量，T代表教师人数
-#现在需要计算教师对每个题目的乐观指数，就要看每张答题卡处该题的评分，以此来计算一个平均值
-#输出是一个二维列表，代表每个教师对每道题目的乐观指数
-#lambda的维度是(Q,T)
 
 #拉格朗日插值法来划分教师类型
 def transform_scores(P):
@@ -165,23 +120,7 @@ def transform_scores(P):
     print("icc值",icc_2_1(p_norm))
 
     S_T = p_norm.mean(axis=1)
-    # 选一个学生 i
-    #i = 0
 
-    # 严格教师
-    # visualize_lagrange_mapping(
-    #     p_raw=np.array([pS[i]]),
-    #     coef=coef_S[i],
-    #     title="Strict → Normal Score Mapping"
-    # )
-
-    # # 宽松教师
-    # visualize_lagrange_mapping(
-    #     p_raw=np.array([pL[i]]),
-    #     coef=coef_L[i],
-    #     title="Lenient → Normal Score Mapping"
-    # )
-    
     ks_matrix, p_matrix = compute_teacher_ks_2(p_norm)
     ks_mean = mean_ks_stat(ks_matrix)
     print("KS均值",ks_mean)
@@ -237,9 +176,9 @@ def mfrm_calibration(G, P,score):
     for q in range(Q):
         G_corrected[:, q, :] = np.clip(G_corrected[:, q, :], 0, score[q])
 
-    print("MFRM的icc值",compute_icc(G_corrected))
+    # print("MFRM的icc值",compute_icc(G_corrected))
     S_T = G_corrected.sum(axis=1).mean(axis=1)
-    ks_matrix, p_matrix = compute_teacher_ks(G_corrected)
-    ks_mean = mean_ks_stat(ks_matrix)
-    print("KS均值",ks_mean)
+    # ks_matrix, p_matrix = compute_teacher_ks(G_corrected)
+    # ks_mean = mean_ks_stat(ks_matrix)
+    # print("KS均值",ks_mean)
     return S_T

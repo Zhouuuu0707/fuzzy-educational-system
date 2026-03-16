@@ -26,7 +26,7 @@ def fuzzy_score(lambdas,input,qi):
     
 #此处的einsum函数表示对最后的维度，即Q来进行一个压缩，相乘之后再求和，保留最后一维之前的所有公共维度
     qi = np.array(qi)
-    P_k = D_k*qi[None,:,None]
+    P_k = D_k * qi[None,:,None]
     P = np.sum(P_k,axis=1)
     S_f = P.mean(axis=1)
 

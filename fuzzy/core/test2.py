@@ -2,7 +2,7 @@ from grading_system import *
 import numpy as np
 from rule import *
 from module_verify import *
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr,ks_2samp
 
 full_score = [10,15,20,25,30]
 ns = 10
@@ -91,29 +91,20 @@ def gaussian_truth_inference(g, full_score, max_iter=50, tol=1e-6):
     g = np.array(g, dtype=float)
     S, Q, T = g.shape
     total_score = np.sum(full_score)
-
-    # Step1 计算学生总评分（每教师）
     score_st = np.sum(g, axis=1)  # (S,T)
 
-    # Step2 初始化真实值（教师平均）
     z = score_st.mean(axis=1)
-
-    # Step3 初始化教师方差
     sigma2 = np.ones(T)
 
     for _ in range(max_iter):
 
         z_old = z.copy()
 
-        # E-step: 更新真实值
         weight = 1 / (sigma2 + 1e-8)
         z = np.sum(score_st * weight, axis=1) / np.sum(weight)
 
-        # M-step: 更新教师方差
         for t in range(T):
             sigma2[t] = np.mean((score_st[:, t] - z) ** 2)
-
-        # 收敛判断
         if np.linalg.norm(z - z_old) < tol:
             break
 
@@ -126,6 +117,32 @@ def gaussian_truth_inference(g, full_score, max_iter=50, tol=1e-6):
 score_gt = gaussian_truth_inference(g, full_score)
 
 print("Gaussian Truth Inference基线结果:", score_gt)
+
+
+print("和多种baselines计算MSE指标：")
+print("中位数与Mean的MSE：",compute_mse(out_score_mean,score_median))
+print("截断均值与Mean的MSE：",compute_mse(out_score_mean,score_jieduan))
+print("z-score标准化聚合值与Mean的MSE：",compute_mse(out_score_mean,score_z))
+print("连续真值推断与Mean的MSE：",compute_mse(out_score_mean,score_gt))
+print("本文方法与Mean的MSE：",compute_mse(out_score_standard,out_score_mean))
+
+
+print("和多种baselin计算Spearman相关系数：")
+print("中位数与Mean的Spearman相关系数：",spearmanr(out_score_mean,score_median)[0])
+print("截断均值与Mean的Spearman相关系数：",spearmanr(out_score_mean,score_jieduan)[0])
+print("z-score标准化聚合值与Mean的Spearman相关系数：",spearmanr(out_score_mean,score_z)[0])
+print("连续真值推断与Mean的Spearman相关系数：",spearmanr(out_score_mean,score_gt)[0])
+print("本文方法与Mean的Spearman相关系数：",spearmanr(out_score_mean,out_score_standard)[0])
+
+
+print("和多种baselines计算KS指标：")
+print("中位数与Mean的KS值：",ks_2samp(out_score_mean,score_median)[0])
+print("截断均值与Mean的KS值：",ks_2samp(out_score_mean,score_jieduan)[0])
+print("z-score标准化聚合值与Mean的KS值：",ks_2samp(out_score_mean,score_z)[0])
+print("连续真值推断与Mean的KS值：",ks_2samp(out_score_mean,score_gt)[0])
+print("本文方法与Mean的KS值：",ks_2samp(out_score_mean,out_score_standard)[0])
+
+
 
 
 
@@ -172,24 +189,30 @@ plt.tight_layout()
 plt.show()
 
 
+
+
 print("**********消融实验 M1**********")
 out_score_m1 = run_system_ablation_m1(input_data2)
 print("消融实验M1的结果：",out_score_m1)
 mse_m1_2 = compute_mse(out_score_standard,out_score_m1)
 print("消融实验M1和标准系统函数的mse值：",mse_m1_2)
-rho= compute_rank_flip_rate(out_score_standard, out_score_m1)
-print("消融实验M1和标准系统函数的spearmanr值：",rho)
+rho,p = spearmanr(out_score_standard,out_score_m1)
+print("消融实验M1和标准系统函数的spearman值：",rho)
+rfr = compute_rank_flip_rate(out_score_standard,out_score_m1)
+print("消融实验M1和标准系统函数的rfr值：",rfr)
 print("\n")
 
 
 
 print("**********消融实验 M3**********")
 out_score_m3 = run_system_ablation_m3(input_data2)
-print("消融实验M3的结果：",out_score_m1)
+print("消融实验M3的结果：",out_score_m3)
 mse_m3 = compute_mse(out_score_standard,out_score_m3)
-print("消融实验M1和标准系统函数的mse值：",mse_m3)
-rho= compute_rank_flip_rate(out_score_standard, out_score_m3)
-print("消融实验M1和标准系统函数的spearmanr值：",rho)
+print("消融实验M3和标准系统函数的mse值：",mse_m3)
+rho,p = spearmanr(out_score_standard,out_score_m3)
+rfr = compute_rank_flip_rate(out_score_standard,out_score_m3)
+print("消融实验M3和标准系统函数的rfr值：",rfr)
+print("消融实验M3和标准系统函数的spearmanr值：",rho)
 print("\n")
 
 print("**********消融实验 M5**********")
@@ -197,9 +220,57 @@ out_score_m5 = run_system_ablation_m5(input_data2)
 print("消融实验M5的结果：",out_score_m5)
 mse_m5 = compute_mse(out_score_standard,out_score_m5)
 print("消融实验M5和标准系统函数的mse值：",mse_m5)
-rho = compute_rank_flip_rate(out_score_standard, out_score_m5)
-print("消融实验M1和标准系统函数的spearmanr值：",rho)
+rho,p = spearmanr(out_score_standard,out_score_m5)
+rfr = compute_rank_flip_rate(out_score_standard,out_score_m5)
+print("消融实验M5和标准系统函数的spearmanr值：",rho)
+print("消融实验M5和标准系统函数的rfr值：",rfr)
 print("\n")
+
+
+
+import matplotlib.pyplot as plt
+
+plt.rcParams['font.sans-serif'] = ['SimHei']  # 黑体
+plt.rcParams['axes.unicode_minus'] = False    # 解决负号显示问题
+# 橙色系颜色
+colors = [
+    "#1f77b4",  # 浅橙
+    "#ff7f0e",  # 杏橙
+    "#2ca02c",  # 深橙
+    "#d62728",  # 亮橙
+    "#9467bd",  # 焦橙
+    "#000000"   # 棕橙
+]
+
+
+students = np.arange(1, len(out_score_standard)+1)
+
+plt.figure(figsize=(5,3),dpi=300)
+
+plt.plot(students, out_score_m1, 'o-',color = colors[0],linewidth=1, label='消融模块一',markersize = 2)
+plt.plot(students, out_score_m3, 's-', color = colors[1],linewidth=1, label='消融模块三',markersize = 2)
+plt.plot(students, out_score_m5, '^-',color = colors[2], linewidth=1, label='消融模块五',markersize = 2)
+plt.plot(students, out_score_standard, '*-', linewidth=1.5,color = colors[3], label='本文方法',markersize = 2)
+
+plt.ylim(50, 95)
+
+
+plt.xlabel("学生编号", fontsize=8)
+plt.ylabel("最终评分", fontsize=8)
+plt.title("消融实验中学生最终成绩对比图", fontsize=10)
+
+plt.xticks(students)
+plt.legend(
+    loc='upper left',
+    bbox_to_anchor=(1.02,1),
+    fontsize=5,
+    frameon=False
+)
+plt.grid(linestyle="--", alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+
 
 print("**********拉格朗日插值**********")
 # out_score_1 = run_grading_system(input_data1)

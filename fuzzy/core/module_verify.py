@@ -24,7 +24,6 @@ def generate_score(
     if full_score is None:
         full_score = np.ones(Q) * 20
     
-    #学生能力（比例形式 0~1）
     theta = np.random.normal(0.7, ability_std, S)
 
     #教师偏差
@@ -58,7 +57,9 @@ def generate_score(
     G = np.round(G*2)/2                
 
     return G
-#ICC指标
+
+
+#ICC指标,(S,Q,T)维度
 
 def compute_icc(G):
     """
@@ -70,22 +71,17 @@ def compute_icc(G):
     Y = G.mean(axis=1)  # (S,T)
     n,k = Y.shape
     
-    #总均值
     grand_mean = Y.mean()
-    #学生均值
+ 
     mean_student = Y.mean(axis=1)
-    #教师均值
     mean_teacher = Y.mean(axis=0)
     
-    #学生、教师以及总的平方和
     SS_student = k * np.sum((mean_student - grand_mean)**2)
     SS_teacher = n * np.sum((mean_teacher - grand_mean)**2)
     SS_total = np.sum((Y - grand_mean)**2)
-    #残差平方和
     SS_error = SS_total - SS_student - SS_teacher
     
 
-    #计算均方
     MS_student = SS_student / (n - 1)
     MS_error = SS_error / ((n - 1)*(k - 1))
     
@@ -217,3 +213,18 @@ def mean_ks_stat(ks_matrix):
             count += 1
     return total / count
 
+#计算MAE值
+def comupte_mae(a, b):
+    """
+    计算 MAE (Mean Absolute Error) 平均绝对误差
+    
+    参数:
+        y_true: 真实值数组
+        y_pred: 预测值数组
+    
+    返回:
+        mae: 平均绝对误差
+    """
+    a = np.array(a)
+    b = np.array(b)
+    return np.mean(np.abs(a - b))

@@ -1,10 +1,11 @@
-from module1_lambda import calc_lambda
-from module2_fuzzy import fuzzy_score
-from module3_transform import transform_scores, mfrm_calibration
-from module4_adjust import adjust_scores
-from module5_final import get_final
+from .module1_lambda import calc_lambda
+from .module2_fuzzy import fuzzy_score
+from .module3_transform import transform_scores, mfrm_calibration
+from .module4_adjust import adjust_scores
+from .module5_final import get_final
+from .module_verify import *
 import numpy as np
-from data import *
+from .data import *
 
 
 def run_grading_system(input_data=None):
@@ -191,6 +192,14 @@ def run_system_ablation_m3(input_data=None):
     # ==== 模块调度 ====
     lam = calc_lambda(scores)
     P_k,P,S_f = fuzzy_score(lam,uncertain_input,question_scores)
+    P_k = np.array(P_k)
+    print("type(P_k)",type(P_k))
+    print(P_k.shape)
+    icc = compute_icc(P_k)
+    print("icc:",icc)
+    ks_matrix, p_matrix = compute_teacher_ks(P_k)
+    ks_mean = mean_ks_stat(ks_matrix)
+    print("KS均值",ks_mean)
     # P_norm,S_t = transform_scores(P)
     P_adj,S_a = adjust_scores(P_k,question_scores)
     final = get_final(S_f,S_a)

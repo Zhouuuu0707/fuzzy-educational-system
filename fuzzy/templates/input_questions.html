@@ -73,6 +73,49 @@
         </form>
     </div>
 
-    <script src="{{ url_for('static', filename='js/questions.js') }}"></script>
+    <script>
+
+function updateSummary(){
+
+    const inputs = document.querySelectorAll(".score-input");
+
+    let total = 0;
+    let filled = 0;
+
+    inputs.forEach(input => {
+
+        const value = parseFloat(input.value);
+
+        if(!isNaN(value)){
+            total += value;
+            filled += 1;
+        }
+
+    });
+
+    // 更新总分
+    const totalElement = document.getElementById("totalsum");
+    if(totalElement){
+        totalElement.innerText = total.toFixed(1);
+    }
+
+    // 更新进度条
+    const progress = document.querySelector(".progress-fill");
+    if(progress){
+
+        const percent = (filled / inputs.length) * 100;
+
+        progress.style.width = percent + "%";
+
+    }
+
+}
+
+// 页面加载时初始化
+window.onload = function(){
+    updateSummary();
+}
+
+</script>
 </body>
 </html>

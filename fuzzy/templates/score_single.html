@@ -1,63 +1,88 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
-    <meta charset="UTF-8">
-    <title>单题评分</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='score.css') }}">
+<meta charset="UTF-8">
+<title>教师评分</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='score.css') }}">
 </head>
-<div class="progress-box">
-    <div class="progress-text">
-        评分进度：{{ current_step }} / {{ total_steps }}
-    </div>
-    <div class="progress-bar">
-        <div class="progress-fill"
-             style="width: {{progress_percent }} %;">
-        </div>
-    </div>
-</div>
 
 <body>
 
-<div class="container">
-    <div class="card">
-
-        <h2 class="title">📊 单题评分</h2>
-        <p class="subtitle">
-            学生 {{ student_id }} / {{ total_students }}
-        </p>
-        <p class="subtitle"> 
-             第 {{ question_id }} 题 / {{ total_questions }}
-        </p>
-
-        <form method="POST" action="{{ url_for('score_single') }}">
-
-            <!-- 数值评分 -->
-            <div class="form-group">
-                <label>该题数值评分 d</label>
-                <input type="number" name="score_d" min="0" step="0.1" required placeholder="请输入该题得分">
-            </div>
-
-            <!-- 9 个评分意愿区间 -->
-            <div class="intent-group">
-                <h3>评分意愿区间（0 ~ 1）</h3>
-
-                {% for i in range(1, 10) %}
-                <div class="slider-row">
-                    <span>意愿 {{ i }}</span>
-                    <input type="range" name="w{{ i }}" min="0" max="1" step="0.01"
-                           value="0.5"
-                           oninput="this.nextElementSibling.innerText=this.value">
-                    <span class="value">0.50</span>
-                </div>
-                {% endfor %}
-            </div>
-
-            <button type="submit" class="btn-next">
-                保存并进入下一题 →
-            </button>
-
-        </form>
-    </div>
+<div class="score-card">
+<h2>学生 {{ student_id }} 评分</h2>
+<div class="total-score">
+当前总分：<span id="totalScore">0</span> / {{ question_scores|sum }}
 </div>
+
+<p class="progress-text">正在评分第 {{ student_id }} / {{ student_num }} 位学生</p>
+
+<form method="POST">
+
+<div class="question-grid">
+
+{% for q in range(1, ques_num+1) %}
+
+<div class="question-card">
+
+<label>第 {{ q }} 题</label>
+
+<p>满分 {{ question_scores[q-1] }}</p>
+
+
+<input
+type="number"
+class="score-input"
+name="score_{{q}}"
+min="0"
+max="{{question_scores[q-1]}}"
+required>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<button type="submit"
+{% if is_last_student %}
+style="background:blue;"
+{% endif %}
+>
+{% if is_last_student %}
+点击确认全部提交（最后一位学生）
+{% else %}
+提交并进入下一位学生
+{% endif %}
+</button>
+
+</form>
+
+
+
+</div>
+
+<script>
+
+function updateTotalScore(){
+
+    let inputs = document.querySelectorAll(".score-input")
+    let total = 0
+
+    inputs.forEach(input => {
+        let value = parseFloat(input.value)
+        if(!isNaN(value)){
+            total += value
+        }
+    })
+
+    document.getElementById("totalScore").innerText = total.toFixed(1)
+}
+
+document.querySelectorAll(".score-input").forEach(input => {
+    input.addEventListener("input", updateTotalScore)
+})
+
+</script>
+
 </body>
 </html>

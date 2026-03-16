@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育评分系统 - 登录</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+</head>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500">
+
+
+<div class="login-card">
+  <h1>👤 登录系统</h1>
+
+  <label>身份</label>
+  <select id="role">
+      <option value="student">学生</option>
+      <option value="teacher">教师</option>
+  </select>
+
+  <label>请输入您的 ID</label>
+  <input
+      id="user_id"
+      type="text"
+      placeholder="例如：S001或T001"
+  />
+
+  <button onclick="submitLogin()">登录</button>
+</div>
+
+
+  <script>
+    async function submitLogin() {
+      const role = document.getElementById('role').value;
+      const userId = document.getElementById('user_id').value;
+
+      if (!userId) {
+        alert("请输入 ID");
+        return;
+      }
+
+      const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, user_id: userId })
+      });
+
+      const data = await res.json();
+      alert(data.message);
+
+      if (data.success) {
+        window.location.href = "/home";
+      }
+    }
+  </script>
+</body>
+</html>

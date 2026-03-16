@@ -1,5 +1,5 @@
 import numpy as np
-from module4_adjust import _fuzzify
+from .module4_adjust import _fuzzify
 # 行 = transformed mark 等级，列 = adjusted mark 等级
 # 0=low, 1=ml, 2=me, 3=mh, 4=hi
 rule25 = np.array([
